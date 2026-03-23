@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Analytics Dashboard Practical</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;}
+body{
+    display:flex;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color:#333;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* Sidebar */
+.sidebar{
+    width:260px;
+    background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+    color:#fff;
+    min-height:100vh;
+    padding:30px 20px;
+    position:fixed;
+    box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+    z-index: 1000;
+    transition: transform 0.3s ease;
+}
+.sidebar h2{
+    margin-bottom:30px;
+    font-size:22px;
+    text-align:center;
+    border-bottom: 2px solid #3b82f6;
+    padding-bottom: 10px;
+}
+.sidebar a{
+    display:flex;
+    align-items: center;
+    color:#cbd5e1;
+    text-decoration:none;
+    padding:12px 15px;
+    margin:8px 0;
+    border-radius:8px;
+    font-size:15px;
+    transition: all 0.3s ease;
+    position: relative;
+}
+.sidebar a i{
+    margin-right: 10px;
+    width: 20px;
+}
+.sidebar a:hover{
+    background: linear-gradient(90deg, #1e293b, #334155);
+    color:#fff;
+    transform: translateX(5px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+.sidebar a:hover::before{
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    width: 4px;
+    background: #3b82f6;
+    border-radius: 0 4px 4px 0;
+}
+
+/* Main Content */
+.main{
+    margin-left:280px;
+    padding:30px;
+    width:100%;
+    transition: margin-left 0.3s ease;
+}
+
+.header{
+    background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+    color:white;
+    padding:30px;
+    border-radius:15px;
+    margin-bottom:30px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    position: relative;
+    overflow: hidden;
+}
+.header::before{
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+    animation: pulse 4s ease-in-out infinite;
+}
+@keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 0.5; }
+    50% { transform: scale(1.1); opacity: 0.8; }
+}
+.header h1{
+    position: relative;
+    z-index: 1;
+    font-size: 2.5em;
+    margin-bottom: 10px;
+}
+.header p{
+    position: relative;
+    z-index: 1;
+    font-size: 1.2em;
+    opacity: 0.9;
+}
+
+.cards{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(320px,1fr));
+    gap:25px;
+}
+
+.card{
+    background: rgba(255,255,255,0.95);
+    padding:25px;
+    border-radius:15px;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+    border: 1px solid rgba(255,255,255,0.2);
+    backdrop-filter: blur(10px);
+    position: relative;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(20px);
+}
+.card::before{
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(59,130,246,0.1), transparent);
+    transition: left 0.5s ease;
+}
+.card:hover::before{
+    left: 100%;
+}
+.card:hover{
+    transform: translateY(-5px);
+    box-shadow: 0 12px 25px rgba(0,0,0,0.2);
+}
+
+.card h3{
+    margin-bottom:15px;
+    color:#1e3a8a;
+    font-size:18px;
+    font-weight: 600;
+}
+
+.card p{
+    font-size:15px;
+    margin-bottom:20px;
+    line-height: 1.5;
+}
+
+/* Fake Chart Bars */
+.chart{
+    height:12px;
+    background:#e2e8f0;
+    border-radius:6px;
+    overflow:hidden;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.chart span{
+    display:block;
+    height:100%;
+    background: linear-gradient(90deg, #3b82f6, #1d4ed8);
+    border-radius:6px;
+    transition: width 1.5s ease-out;
+    width: 0%;
+}
+
+.footer{
+    text-align:center;
+    margin-top:50px;
+    font-size:15px;
+    color:#fff;
+    opacity: 0.8;
+}
+
+/* Responsive */
+@media(max-width:768px){
+    .sidebar{
+        position:relative;
+        width:100%;
+        min-height:auto;
+        transform: translateX(-100%);
+    }
+    .sidebar.active{
+        transform: translateX(0);
+    }
+    body{flex-direction:column;}
+    .main{margin-left:0;}
+    .header h1{font-size: 2em;}
+    .cards{grid-template-columns: 1fr;}
+}
+
+/* Mobile menu toggle */
+.menu-toggle{
+    display: none;
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    z-index: 1001;
+    background: #0f172a;
+    color: white;
+    border: none;
+    padding: 10px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+@media(max-width:768px){
+    .menu-toggle{display: block;}
+}
+</style>
+</head>
+
+<body>
+
+<button class="menu-toggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+
+<div class="sidebar">
+    <h2><i class="fas fa-chart-line"></i> Analytics Dashboard</h2>
+    <a href="#finance"><i class="fas fa-wallet"></i> Personal Finance</a>
+    <a href="#school"><i class="fas fa-graduation-cap"></i> School Performance</a>
+    <a href="#sales"><i class="fas fa-chart-bar"></i> Sales Analytics</a>
+    <a href="#crime"><i class="fas fa-shield-alt"></i> Crime Data</a>
+    <a href="#covid"><i class="fas fa-virus"></i> COVID-19 Trends</a>
+    <a href="#library"><i class="fas fa-book"></i> Library Usage</a>
+    <a href="#courses"><i class="fas fa-chalkboard-teacher"></i> Course Registration</a>
+    <a href="#ngo"><i class="fas fa-hand-holding-heart"></i> NGO Donations</a>
+    <a href="#traffic"><i class="fas fa-car"></i> Traffic Monitoring</a>
+    <a href="#exam"><i class="fas fa-clipboard-check"></i> Exam Results</a>
+</div>
+
+<div class="main">
+
+<div class="header">
+    <h1>Data Management & Analytics Practical Website</h1>
+    <p>This website presents different real-world data analytics systems using dashboard-style design.</p>
+</div>
+
+<div class="cards">
+
+<div class="card" id="finance">
+<h3>1. Personal Finance Tracker with Visual Analytics</h3>
+<p>Tracks income, expenses, savings and displays financial growth trends.</p>
+<div class="chart"><span style="width:75%"></span></div>
+</div>
+
+<div class="card" id="school">
+<h3>2. School Data Dashboard</h3>
+<p>Monitors academic performance, attendance rates and subject analysis.</p>
+<div class="chart"><span style="width:60%"></span></div>
+</div>
+
+<div class="card" id="sales">
+<h3>3. Sales Analytics Dashboard</h3>
+<p>Analyzes revenue growth, customer trends and product performance.</p>
+<div class="chart"><span style="width:80%"></span></div>
+</div>
+
+<div class="card" id="crime">
+<h3>4. Crime Data Visualization System</h3>
+<p>Displays crime statistics for security monitoring and analysis.</p>
+<div class="chart"><span style="width:50%"></span></div>
+</div>
+
+<div class="card" id="covid">
+<h3>5. COVID-19 Trend Analysis Dashboard</h3>
+<p>Tracks case numbers, recoveries and vaccination statistics.</p>
+<div class="chart"><span style="width:65%"></span></div>
+</div>
+
+<div class="card" id="library">
+<h3>6. Library Usage Analytics Platform</h3>
+<p>Analyzes borrowing patterns and popular resources.</p>
+<div class="chart"><span style="width:55%"></span></div>
+</div>
+
+<div class="card" id="courses">
+<h3>7. Student Course Registration Analytics Tool</h3>
+<p>Identifies popular courses and enrollment trends.</p>
+<div class="chart"><span style="width:70%"></span></div>
+</div>
+
+<div class="card" id="ngo">
+<h3>8. NGO Donation Tracking Dashboard</h3>
+<p>Tracks donations, fund allocation and donor contributions.</p>
+<div class="chart"><span style="width:85%"></span></div>
+</div>
+
+<div class="card" id="traffic">
+<h3>9. Traffic Data Monitoring Dashboard</h3>
+<p>Monitors congestion levels and peak traffic hours.</p>
+<div class="chart"><span style="width:45%"></span></div>
+</div>
+
+<div class="card" id="exam">
+<h3>10. Examination Result Analytical System</h3>
+<p>Analyzes exam scores, averages and performance reports.</p>
+<div class="chart"><span style="width:90%"></span></div>
+</div>
+
+</div>
+
+<div class="footer">
+<p>© 2026 Data Management & Analytics Practical Project | Designed with HTML, CSS & JS</p>
+</div>
+
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Animate chart bars on load
+    const charts = document.querySelectorAll('.chart span');
+    charts.forEach((span, index) => {
+        const width = span.style.width;
+        span.style.width = '0%';
+        setTimeout(() => {
+            span.style.width = width;
+        }, index * 200); // Stagger the animations
+    });
+
+    // Smooth scrolling for sidebar links
+    const sidebarLinks = document.querySelectorAll('.sidebar a');
+    sidebarLinks.forEach(link => {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            const targetId = this.getAttribute('href');
+            const targetElement = document.querySelector(targetId);
+            if (targetElement) {
+                targetElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+            // Close sidebar on mobile after clicking
+            if (window.innerWidth <= 768) {
+                document.querySelector('.sidebar').classList.remove('active');
+            }
+        });
+    });
+});
+
+function toggleSidebar() {
+    const sidebar = document.querySelector('.sidebar');
+    sidebar.classList.toggle('active');
+}
+
+// Add some interactive effects
+document.addEventListener('scroll', function() {
+    const cards = document.querySelectorAll('.card');
+    const scrollTop = window.pageYOffset;
+
+    cards.forEach(card => {
+        const offset = card.offsetTop - window.innerHeight + 100;
+        if (scrollTop > offset) {
+            card.style.opacity = '1';
+            card.style.transform = 'translateY(0)';
+        }
+    });
+});
+
+// Initial card animation
+document.addEventListener('DOMContentLoaded', function() {
+    const cards = document.querySelectorAll('.card');
+    cards.forEach(card => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(20px)';
+        card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+    });
+});
+</script>
+
+</body>
+</html>
